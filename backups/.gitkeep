@@ -1,0 +1,4 @@
+# Backup files will be stored here
+# This directory should be excluded from version control
+*.sql
+*.dump

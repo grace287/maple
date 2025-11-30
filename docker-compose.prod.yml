@@ -1,0 +1,137 @@
+# ==============================================
+# Maple Production Docker Compose
+# ==============================================
+# Usage: docker-compose -f docker-compose.prod.yml up -d
+# ==============================================
+
+services:
+  # ============================================
+  # Reverse Proxy (Nginx)
+  # ============================================
+  nginx:
+    image: nginx:alpine
+    container_name: maple-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./nginx/logs:/var/log/nginx
+    depends_on:
+      - web
+      - backend
+    networks:
+      - maple-network
+    restart: unless-stopped
+
+  # ============================================
+  # Next.js Web App
+  # ============================================
+  web:
+    image: ghcr.io/${GITHUB_OWNER:-maple}/maple-web:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+        - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+        - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+    container_name: maple-web
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://backend:8000/api/v1}
+    expose:
+      - "3000"
+    networks:
+      - maple-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ============================================
+  # FastAPI Backend
+  # ============================================
+  backend:
+    image: ghcr.io/${GITHUB_OWNER:-maple}/maple-backend:${TAG:-latest}
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    container_name: maple-backend
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_KEY}
+      - SUPABASE_JWT_SECRET=${SUPABASE_JWT_SECRET}
+      - DEBUG=false
+    expose:
+      - "8000"
+    networks:
+      - maple-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ============================================
+  # PostgreSQL Database (Optional - use Supabase in prod)
+  # ============================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: maple-postgres
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-maple}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB:-maple}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    networks:
+      - maple-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-maple}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    profiles:
+      - with-db
+
+  # ============================================
+  # Redis Cache (Optional)
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: maple-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    expose:
+      - "6379"
+    networks:
+      - maple-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    profiles:
+      - with-cache
+
+networks:
+  maple-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,154 @@
+// schema.prisma
+// Maple: 아이돌·팬·일반 사용자용 캘린더/구독 플랫폼
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ===================================
+// User
+// ===================================
+
+model User {
+  id          String    @id @default(uuid())
+  email       String    @unique
+  nickname    String    @unique
+  name        String?
+  birthday    DateTime?
+  avatarUrl   String?
+
+  calendars     Calendar[]       @relation("CalendarOwner")
+  memberships   CalendarMember[]
+  subscriptions Subscription[]
+  comments      EventComment[]
+  bookmarks     Bookmark[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ===================================
+// Calendar
+// ===================================
+
+model Calendar {
+  id          String    @id @default(uuid())
+  name        String
+  color       String
+  isPublic    Boolean   @default(false)
+
+  ownerId     String
+  owner       User      @relation("CalendarOwner", fields: [ownerId], references: [id])
+
+  members       CalendarMember[]
+  subscriptions Subscription[]
+  events        Event[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ===================================
+// CalendarMember (관리 권한)
+// ===================================
+
+model CalendarMember {
+  id          String    @id @default(uuid())
+
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+
+  calendarId  String
+  calendar    Calendar  @relation(fields: [calendarId], references: [id])
+
+  role        CalendarRole @default(EDITOR)
+
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, calendarId])
+}
+
+enum CalendarRole {
+  OWNER
+  EDITOR
+}
+
+// ===================================
+// Subscription (구독)
+// ===================================
+
+model Subscription {
+  id          String   @id @default(uuid())
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+
+  calendarId  String
+  calendar    Calendar @relation(fields: [calendarId], references: [id])
+
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, calendarId])
+}
+
+// ===================================
+// Event (일정)
+// ===================================
+
+model Event {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  startAt     DateTime
+  endAt       DateTime
+  isPublic    Boolean  @default(true)
+
+  calendarId  String
+  calendar    Calendar @relation(fields: [calendarId], references: [id])
+
+  comments    EventComment[]
+  bookmarks   Bookmark[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ===================================
+// EventComment
+// ===================================
+
+model EventComment {
+  id          String    @id @default(uuid())
+  content     String
+
+  eventId     String
+  event       Event     @relation(fields: [eventId], references: [id])
+
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+
+  createdAt   DateTime  @default(now())
+}
+
+// ===================================
+// Bookmark (D-day / 즐겨찾기)
+// ===================================
+
+model Bookmark {
+  id          String   @id @default(uuid())
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id])
+
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, eventId])
+}
