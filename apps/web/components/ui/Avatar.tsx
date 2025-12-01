@@ -1,74 +1,65 @@
 'use client';
 
-import Image from 'next/image';
+import * as React from 'react';
+import * as AvatarPrimitive from '@radix-ui/react-avatar';
+import { cn } from '@/lib/utils';
 
-interface AvatarProps {
-  src?: string | null;
-  name?: string;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-  className?: string;
-}
-
-const sizeStyles = {
-  xs: 'w-6 h-6 text-xs',
-  sm: 'w-8 h-8 text-sm',
-  md: 'w-10 h-10 text-base',
-  lg: 'w-12 h-12 text-lg',
-  xl: 'w-16 h-16 text-xl',
-};
-
-const sizePixels = {
-  xs: 24,
-  sm: 32,
-  md: 40,
-  lg: 48,
-  xl: 64,
-};
-
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
-
-function getColorFromName(name: string): string {
-  const colors = [
-    'bg-red-500', 'bg-orange-500', 'bg-amber-500', 'bg-yellow-500',
-    'bg-lime-500', 'bg-green-500', 'bg-teal-500', 'bg-cyan-500',
-    'bg-sky-500', 'bg-blue-500', 'bg-indigo-500', 'bg-violet-500',
-    'bg-purple-500', 'bg-pink-500', 'bg-rose-500',
-  ];
-  const index = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  return colors[index % colors.length];
-}
-
-export function Avatar({ src, name = '?', size = 'md', className = '' }: AvatarProps) {
-  if (src) {
-    return (
-      <Image
-        src={src}
-        alt={name}
-        width={sizePixels[size]}
-        height={sizePixels[size]}
-        className={`${sizeStyles[size]} rounded-full object-cover ${className}`}
-      />
-    );
+// Root Avatar Component
+const Avatar = React.forwardRef<
+  React.ElementRef<typeof AvatarPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root> & {
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   }
+>(({ className, size = 'md', ...props }, ref) => {
+  const sizeClasses = {
+    xs: 'h-6 w-6',
+    sm: 'h-8 w-8',
+    md: 'h-10 w-10',
+    lg: 'h-12 w-12',
+    xl: 'h-16 w-16',
+  };
 
   return (
-    <div
-      className={`
-        ${sizeStyles[size]}
-        ${getColorFromName(name)}
-        rounded-full flex items-center justify-center
-        text-white font-medium
-        ${className}
-      `}
-    >
-      {getInitials(name)}
-    </div>
+    <AvatarPrimitive.Root
+      ref={ref}
+      className={cn(
+        'relative flex shrink-0 overflow-hidden rounded-full',
+        sizeClasses[size],
+        className
+      )}
+      {...props}
+    />
   );
-}
+});
+Avatar.displayName = AvatarPrimitive.Root.displayName;
+
+// Avatar Image
+const AvatarImage = React.forwardRef<
+  React.ElementRef<typeof AvatarPrimitive.Image>,
+  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>
+>(({ className, ...props }, ref) => (
+  <AvatarPrimitive.Image
+    ref={ref}
+    className={cn('aspect-square h-full w-full object-cover', className)}
+    {...props}
+  />
+));
+AvatarImage.displayName = AvatarPrimitive.Image.displayName;
+
+// Avatar Fallback
+const AvatarFallback = React.forwardRef<
+  React.ElementRef<typeof AvatarPrimitive.Fallback>,
+  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>
+>(({ className, ...props }, ref) => (
+  <AvatarPrimitive.Fallback
+    ref={ref}
+    className={cn(
+      'flex h-full w-full items-center justify-center rounded-full bg-muted text-sm font-medium',
+      className
+    )}
+    {...props}
+  />
+));
+AvatarFallback.displayName = AvatarPrimitive.Fallback.displayName;
+
+export { Avatar, AvatarImage, AvatarFallback };

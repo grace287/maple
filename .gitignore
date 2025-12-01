@@ -69,9 +69,15 @@ pnpm-debug.log*
 nginx/ssl/
 !nginx/ssl/.gitkeep
 
+# Certbot SSL
+infra/certbot/conf/
+infra/certbot/www/
+!infra/certbot/.gitkeep
+
 # Backups
 backups/*.sql
 backups/*.dump
+!backups/.gitkeep
 
 # Misc
 .cache/

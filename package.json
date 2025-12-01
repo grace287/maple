@@ -3,19 +3,23 @@
   "private": true,
   "version": "1.0.0",
   "packageManager": "pnpm@10.24.0",
+
   "scripts": {
     "dev:web": "pnpm --filter web dev",
     "dev:mobile": "pnpm --filter mobile start",
     "dev:backend": "pnpm --filter backend dev",
-    "build": "turbo build",
-    "dev": "turbo dev",
-    "lint": "turbo lint"
+    "build:web": "pnpm --filter web build",
+    "build:mobile": "pnpm --filter mobile build",
+    "build": "turbo run build",
+    "dev": "turbo run dev"
   },
+
   "workspaces": [
     "apps/*",
     "packages/*",
     "infra/*"
   ],
+
   "devDependencies": {
     "turbo": "^2.6.1"
   }

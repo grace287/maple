@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Avatar } from '@/components/ui';
+import { Avatar, AvatarFallback } from '@/components/ui/Avatar';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -122,7 +122,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             href="/profile"
             className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
           >
-            <Avatar name="Grace" size="sm" />
+            <Avatar size="sm" className="bg-purple-500">
+              <span className="text-white text-xs font-medium">G</span>
+            </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">Grace</p>
               <p className="text-xs text-gray-500 truncate">grace@example.com</p>

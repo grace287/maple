@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     SUPABASE_KEY: str = ""
     SUPABASE_JWT_SECRET: str = ""
     
+    # OpenAI (Maple AI)
+    OPENAI_API_KEY: str = ""
+    
     # CORS
     CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:8081"]
     

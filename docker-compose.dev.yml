@@ -1,35 +1,58 @@
-# Maple - Full Stack Docker Compose
-# Root level orchestration for entire project
+# ==============================================
+# Maple - Development Docker Compose
+# 로컬 개발용 (DB + Redis + GUI Tools)
 # Usage: docker compose -f docker-compose.dev.yml up -d
-
+# ==============================================
 version: "3.9"
 
 services:
-  # ========================================
-  # Database Layer
-  # ========================================
-  
+  # ==============================================
+  # PostgreSQL Database
+  # ==============================================
   db:
-    image: postgres:15-alpine
+    image: postgres:16-alpine
     container_name: maple-db
     restart: unless-stopped
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: maple
+      POSTGRES_USER: maple
+      POSTGRES_PASSWORD: maple_dev
+      POSTGRES_DB: maple_dev
     volumes:
       - maple_db_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U maple"]
       interval: 5s
       timeout: 5s
       retries: 5
     networks:
       - maple-net
 
+  # ==============================================
+  # Redis Cache
+  # ==============================================
+  redis:
+    image: redis:7-alpine
+    container_name: maple-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - maple_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - maple-net
+
+  # ==============================================
   # pgAdmin - Database Management UI
+  # ==============================================
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: maple-pgadmin
@@ -48,38 +71,27 @@ services:
     networks:
       - maple-net
 
-  # ========================================
-  # Backend Layer (FastAPI)
-  # ========================================
-  
-  backend:
-    build:
-      context: ./apps/backend
-      dockerfile: Dockerfile
-    container_name: maple-backend
+  # ==============================================
+  # Redis Commander - Redis GUI
+  # ==============================================
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: maple-redis-commander
     restart: unless-stopped
-    ports:
-      - "8000:8000"
     environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/maple
-      SUPABASE_URL: http://host.docker.internal:54321
-      SUPABASE_KEY: ${SUPABASE_KEY:-}
-      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-}
-      DEBUG: "True"
-      CORS_ORIGINS: '["http://localhost:3000","http://localhost:8081","http://localhost:19006"]'
-    volumes:
-      - ./apps/backend:/app
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - "8081:8081"
     depends_on:
-      db:
+      redis:
         condition: service_healthy
-    command: >
-      sh -c "alembic upgrade head && 
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     networks:
       - maple-net
 
 volumes:
   maple_db_data:
+    driver: local
+  maple_redis_data:
     driver: local
   maple_pgadmin_data:
     driver: local

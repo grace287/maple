@@ -1,0 +1,393 @@
+/* ==============================================
+   🍁 Maple Calendar Theme v1.0
+   아이돌 팬덤 감성 + Premium UI
+   ============================================== */
+
+/* ---------- Base Variables ---------- */
+:root {
+  --maple-pink: #FF8FAB;
+  --maple-purple: #A78BFA;
+  --maple-blue: #60A5FA;
+  --maple-mint: #6EE7B7;
+  --maple-yellow: #FDE047;
+  --maple-red: #F87171;
+  --maple-coral: #FF6B8A;
+  --maple-lavender: #C4B5FD;
+  --maple-sky: #7DD3FC;
+  --maple-peach: #FBBF77;
+  
+  --maple-bg-primary: #FFFFFF;
+  --maple-bg-secondary: #F8F8FC;
+  --maple-bg-tertiary: #FFF5F7;
+  --maple-border: #E7E5E4;
+  --maple-text: #1C1917;
+  --maple-text-muted: #78716C;
+}
+
+/* ---------- FullCalendar Base Reset ---------- */
+.fc {
+  font-family: "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+/* Hide default toolbar (using custom) */
+.fc-toolbar.fc-header-toolbar {
+  display: none !important;
+}
+
+/* ---------- Day Grid Styles ---------- */
+.fc .fc-daygrid-day {
+  transition: background-color 0.15s ease;
+  border-radius: 8px;
+}
+
+.fc .fc-daygrid-day:hover {
+  background-color: var(--maple-bg-tertiary);
+}
+
+.fc .fc-daygrid-day-frame {
+  min-height: 100px;
+  padding: 4px;
+}
+
+.fc .fc-daygrid-day-number {
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 8px;
+  color: var(--maple-text);
+}
+
+/* Today */
+.fc .fc-daygrid-day.fc-day-today {
+  background-color: rgba(255, 143, 171, 0.08) !important;
+}
+
+.fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+  background: linear-gradient(135deg, var(--maple-pink), var(--maple-purple));
+  color: white;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+/* Weekend */
+.fc .fc-day-sat .fc-daygrid-day-number {
+  color: var(--maple-blue);
+}
+
+.fc .fc-day-sun .fc-daygrid-day-number {
+  color: var(--maple-coral);
+}
+
+/* ---------- Event Styles ---------- */
+.fc-event {
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 3px 8px !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  overflow: hidden !important;
+}
+
+.fc-event:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.fc-event .fc-event-title {
+  color: var(--maple-text) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Event dot (month view) */
+.fc .fc-daygrid-event-dot {
+  display: none;
+}
+
+/* More events link */
+.fc .fc-daygrid-more-link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--maple-purple);
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: rgba(167, 139, 250, 0.1);
+  transition: background 0.15s;
+}
+
+.fc .fc-daygrid-more-link:hover {
+  background: rgba(167, 139, 250, 0.2);
+}
+
+/* ---------- Time Grid Styles (Week/Day) ---------- */
+.fc .fc-timegrid-slot {
+  height: 48px;
+}
+
+.fc .fc-timegrid-slot-label {
+  font-size: 0.75rem;
+  color: var(--maple-text-muted);
+  font-weight: 500;
+}
+
+.fc .fc-timegrid-event {
+  border-radius: 8px !important;
+  border-left: 4px solid !important;
+  margin: 1px 2px !important;
+}
+
+.fc .fc-timegrid-event .fc-event-main {
+  padding: 4px 8px;
+}
+
+.fc .fc-timegrid-event .fc-event-time {
+  font-size: 0.7rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+/* Now indicator */
+.fc .fc-timegrid-now-indicator-line {
+  border-color: var(--maple-coral);
+  border-width: 2px;
+}
+
+.fc .fc-timegrid-now-indicator-arrow {
+  border-color: var(--maple-coral);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+/* ---------- Header Styles ---------- */
+.fc .fc-col-header-cell {
+  padding: 12px 0;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--maple-text-muted);
+  border-bottom: 2px solid var(--maple-border);
+  background: var(--maple-bg-secondary);
+}
+
+.fc .fc-col-header-cell.fc-day-sat {
+  color: var(--maple-blue);
+}
+
+.fc .fc-col-header-cell.fc-day-sun {
+  color: var(--maple-coral);
+}
+
+/* ---------- Selection Highlight ---------- */
+.fc .fc-highlight {
+  background: linear-gradient(135deg, rgba(255, 143, 171, 0.15), rgba(167, 139, 250, 0.15)) !important;
+  border-radius: 8px;
+  border: 2px dashed rgba(255, 143, 171, 0.4);
+}
+
+/* ---------- Borders ---------- */
+.fc td,
+.fc th {
+  border-color: var(--maple-border) !important;
+}
+
+.fc .fc-scrollgrid {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--maple-border) !important;
+}
+
+/* ---------- All Day Slot ---------- */
+.fc .fc-timegrid-axis-cushion {
+  font-size: 0.75rem;
+  color: var(--maple-text-muted);
+  font-weight: 500;
+}
+
+.fc .fc-timegrid-divider {
+  padding: 0;
+  border-color: var(--maple-border);
+}
+
+/* Business hours */
+.fc .fc-non-business {
+  background-color: rgba(248, 248, 252, 0.5);
+}
+
+/* ---------- Popover (More Events) ---------- */
+.fc .fc-popover {
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--maple-border);
+  overflow: hidden;
+}
+
+.fc .fc-popover-header {
+  background: linear-gradient(135deg, var(--maple-bg-secondary), var(--maple-bg-tertiary));
+  padding: 12px 16px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--maple-border);
+}
+
+.fc .fc-popover-body {
+  padding: 8px;
+}
+
+/* ---------- Event Type Classes ---------- */
+
+/* Normal event */
+.event-normal {
+  background-color: rgba(var(--event-color-rgb, 167, 139, 250), 0.18) !important;
+  border-left: 4px solid var(--event-color, var(--maple-purple)) !important;
+}
+
+.event-normal .fc-event-title {
+  color: var(--maple-text) !important;
+}
+
+/* D-Day / Important */
+.maple-gradient {
+  background: linear-gradient(135deg, var(--maple-pink), var(--maple-purple)) !important;
+  border: none !important;
+}
+
+.maple-gradient .fc-event-title,
+.maple-gradient .fc-event-time {
+  color: white !important;
+}
+
+/* Comeback */
+.event-comeback {
+  background: linear-gradient(135deg, var(--maple-purple), var(--maple-blue)) !important;
+  border: none !important;
+}
+
+.event-comeback .fc-event-title,
+.event-comeback .fc-event-time {
+  color: white !important;
+}
+
+/* Birthday */
+.event-birthday {
+  background: linear-gradient(135deg, #FFF0F5, #FFE4EC) !important;
+  border: 2px solid var(--maple-pink) !important;
+}
+
+.event-birthday .fc-event-title {
+  color: var(--maple-coral) !important;
+}
+
+/* Concert */
+.event-concert {
+  background: linear-gradient(135deg, var(--maple-coral), var(--maple-red)) !important;
+  border: none !important;
+}
+
+.event-concert .fc-event-title,
+.event-concert .fc-event-time {
+  color: white !important;
+}
+
+/* Fansign */
+.event-fansign {
+  background: linear-gradient(135deg, var(--maple-mint), var(--maple-blue)) !important;
+  border: none !important;
+}
+
+.event-fansign .fc-event-title,
+.event-fansign .fc-event-time {
+  color: white !important;
+}
+
+/* ---------- Animations ---------- */
+@keyframes eventPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 143, 171, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(255, 143, 171, 0);
+  }
+}
+
+.event-pulse {
+  animation: eventPulse 2s infinite;
+}
+
+/* ---------- Dark Mode ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --maple-bg-primary: #1A1A2E;
+    --maple-bg-secondary: #16162B;
+    --maple-bg-tertiary: #252538;
+    --maple-border: #2D2D44;
+    --maple-text: #F5F5F4;
+    --maple-text-muted: #A8A29E;
+  }
+
+  .fc .fc-daygrid-day:hover {
+    background-color: var(--maple-bg-tertiary);
+  }
+
+  .fc .fc-daygrid-day-number {
+    color: var(--maple-text);
+  }
+
+  .fc .fc-col-header-cell {
+    background: var(--maple-bg-secondary);
+    color: var(--maple-text-muted);
+  }
+
+  .fc .fc-non-business {
+    background-color: rgba(22, 22, 43, 0.5);
+  }
+
+  .fc .fc-popover {
+    background-color: var(--maple-bg-primary);
+    border-color: var(--maple-border);
+  }
+
+  .fc .fc-popover-header {
+    background: var(--maple-bg-secondary);
+  }
+
+  .event-normal .fc-event-title {
+    color: var(--maple-text) !important;
+  }
+
+  .event-birthday {
+    background: linear-gradient(135deg, #3D2A3A, #2D2A3D) !important;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .fc .fc-daygrid-day-frame {
+    min-height: 60px;
+    padding: 2px;
+  }
+
+  .fc .fc-daygrid-day-number {
+    font-size: 0.75rem;
+    padding: 4px;
+  }
+
+  .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+    width: 24px;
+    height: 24px;
+  }
+
+  .fc-event {
+    padding: 2px 4px !important;
+    font-size: 0.65rem !important;
+  }
+
+  .fc .fc-timegrid-slot {
+    height: 40px;
+  }
+}
